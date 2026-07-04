@@ -11,11 +11,18 @@ description: 让多家大模型就一个问题多轮辩论、有分歧就互相�
 `F:\AI\projects\multi-llm`，`py` 执行。共用 config.yaml（含各家 key，gitignore）。
 `debate.py`（余额预检 + 单轮调度）、`render_debate.py`（渲染）。默认辩论 3 轮。
 
-## 输出风格：两种模式（都用大白话，核心观点必留）
-- **精简模式（默认）**：每轮 prompt 追加「请用大白话，先给结论/立场，再列 3~5 条核心要点，总共 ≤200 字，不要长篇。」max_tokens 用 config 默认 600。
-- **大白话模式**：用户说「大白话版 / 详细点」时，prompt 追加「用大白话把核心观点讲清楚，可举例，别堆术语、别啰嗦，约 400 字内。」运行 debate.py 前 `export MLL_MAX_TOKENS=1200`（仅本次）。
+## 输出风格：过程恒精简 + 最终固定 3 块
 
-辩论时长文字会被当下一轮输入重复计费，**精简模式尤其省钱**。Claude 的分歧判定、收敛、最终见解也随模式详略、一律大白话。
+**辩论过程（各轮各家发言）→ 一律精简、省钱**：
+- 每轮 prompt 追加「请用大白话，先给结论/立场，再列 2~3 条核心要点，≤150 字，不要长篇。」
+- 过程 max_tokens 用 config 默认（600，可保持精简）。辩论多轮最烧钱，过程务必精简。
+
+**最终输出（由 Claude 写，不额外花模型的钱）→ 固定 3 块，适度详细、大白话**（写进 debate_final.json）：
+1. `my_view` —— ① 我(Claude)自己的观点/答案
+2. `consensus` —— ② 各家观点总结（共识点 / 仍存分歧）
+3. `evaluation` —— ③ 对各家的评价（谁答得好、差在哪）
+
+「适度详细」：讲清核心即可，别过长。用户若说「更详细」可再展开（这部分是 Claude 写的，不消耗那 4 家 token）。
 
 ## 严格遵守的流程
 
@@ -49,9 +56,9 @@ py debate.py round reports/r0_in.json reports/r0_out.json
   3. **每轮检查 any_balance_issue**，为 true 就停、提醒充值、等"可以"再继续
   4. 每轮后重新判定：若已收敛一致，提前结束辩论，不必凑满 3 轮。
 
-### 第 3 步：收敛 + 最终见解 + 渲染
-Claude 综合所有轮：写 `consensus`（共识点/仍存分歧）+ `my_verdict`（最终见解），
-连同各轮 results 组装成 `reports/debate_final.json`，然后：
+### 第 3 步：收敛 + 最终 3 块 + 渲染
+Claude 综合所有轮，写最终 3 块字段：`my_view`（我的观点）、`consensus`（各家总结:共识/分歧）、`evaluation`（对各家评价），
+连同各轮 results 组装成 `reports/debate_final.json`（结构见 render_debate.py 顶部），然后：
 ```bash
 py render_debate.py
 ```

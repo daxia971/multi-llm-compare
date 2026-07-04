@@ -8,8 +8,9 @@
     {"label":"第1轮 · 辩论", "note":"争议点：……", "results":[...]},
     ...
   ],
-  "consensus": "收敛后的共识点 / 仍存分歧",
-  "my_verdict": "Claude 的最终见解"
+  "my_view": "① 我(Claude)自己的观点/答案",
+  "consensus": "② 各家观点总结（共识点 / 仍存分歧）",
+  "evaluation": "③ 对各家的评价（谁答得好、差在哪）"
 }
 用法： py render_debate.py [in.json] [out.html]
 """
@@ -69,8 +70,9 @@ def render(d: dict) -> str:
 <body><div class="wrap">
   <div class="head"><div class="lb">🥊 多模型辩论收敛</div><h1>{esc(q)}</h1></div>
   {rounds_html}
-  <div class="consensus"><h2>🤝 收敛结果（共识 / 仍存分歧）</h2><div>{esc(d.get('consensus'))}</div></div>
-  <div class="verdict"><h2>⚖️ Claude 最终见解</h2><div>{esc(d.get('my_verdict'))}</div></div>
+  <div class="verdict"><h2>💡 我的观点</h2><div>{esc(d.get('my_view'))}</div></div>
+  <div class="consensus"><h2>🤝 各家观点总结（共识 / 分歧）</h2><div>{esc(d.get('consensus'))}</div></div>
+  <div class="verdict"><h2>⚖️ 对各家的评价</h2><div>{esc(d.get('evaluation'))}</div></div>
   <div class="foot">🥊 各模型多轮辩论 · Claude 主持收敛并给出最终见解</div>
 </div></body></html>"""
 
