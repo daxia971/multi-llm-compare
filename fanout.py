@@ -38,10 +38,12 @@ def ask_one(provider: dict, question: str, req: dict) -> dict:
     model = provider["model"]
     url = provider["base_url"].rstrip("/") + "/chat/completions"
     key = _resolve_key(provider["api_key"])
+    # 输出长度：环境变量 MLL_MAX_TOKENS 可临时覆盖（大白话/详细模式用）
+    max_tokens = int(os.environ.get("MLL_MAX_TOKENS") or req.get("max_tokens", 600))
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": question}],
-        "max_tokens": req.get("max_tokens", 2000),
+        "max_tokens": max_tokens,
         "temperature": req.get("temperature", 0.3),
     }
     start = time.perf_counter()
