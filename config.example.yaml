@@ -1,0 +1,24 @@
+# multi-llm 配置模板：复制为 config.yaml 并填入各家 API Key
+# 所有 provider 都走 OpenAI 兼容的 /chat/completions
+
+request:
+  timeout: 90
+  max_tokens: 2000
+  temperature: 0.3
+
+providers:
+  - name: "Kimi"
+    base_url: "https://api.moonshot.cn/v1"
+    api_key: "env:KIMI_API_KEY"        # 支持直接写 key 或 env:变量名
+    model: "moonshot-v1-8k"
+
+  - name: "DeepSeek"
+    base_url: "https://api.deepseek.com"
+    api_key: "env:DEEPSEEK_API_KEY"
+    model: "deepseek-chat"
+
+  # 火山方舟等平台：model 需用完整带版本号的 id（可用 GET /models 查）
+  # - name: "GLM(火山方舟)"
+  #   base_url: "https://ark.cn-beijing.volces.com/api/v3"
+  #   api_key: "env:ARK_API_KEY"
+  #   model: "glm-5-2-260617"
